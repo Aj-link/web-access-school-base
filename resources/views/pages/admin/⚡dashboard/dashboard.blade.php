@@ -580,10 +580,26 @@
             const tickColor  = isDark ? 'rgba(160,160,160,0.9)'  : 'rgba(100,105,115,0.9)';
             const labelColor = isDark ? '#e5e7eb' : '#1f2937';
 
-            // ✅ School greens, one shade per department (darkest first)
-            const greens = ['#123524', '#1C6B45', '#2F8A5B', '#5FA777', '#7FBF8E', '#A9D6B5', '#3E5C4B', '#8FA99A'];
+            // ✅ Each department keeps its own official color
+            const palette = {
+                GRAY:   '#64748b',
+                BLUE:   '#3b82f6',
+                RED:    '#ef4444',
+                YELLOW: '#eab308',
+                GREEN:  '#22c55e',
+                ORANGE: '#f97316',
+            };
+            const fallback = ['#a855f7', '#14b8a6', '#ec4899'];
+
             function getDeptColor(name, index) {
-                return greens[index % greens.length];
+                const n = (name || '').toLowerCase();
+                if (n.includes('comput'))   return palette.GRAY;
+                if (n.includes('educ'))     return palette.BLUE;
+                if (n.includes('crim'))     return palette.RED;
+                if (n.includes('business')) return palette.YELLOW;
+                if (/\barts?\b/.test(n))    return palette.GREEN;
+                if (n.includes('engin'))    return palette.ORANGE;
+                return fallback[index % fallback.length];
             }
 
             const sortedSeries = [...series]
