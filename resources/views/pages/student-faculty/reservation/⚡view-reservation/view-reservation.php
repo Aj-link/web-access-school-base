@@ -91,8 +91,24 @@ new #[Layout('layouts.student-faculty')] class extends Component
     public function reservations()
     {
         return $this->forTab($this->mine(), $this->tab)
-            ->with(['items', 'department', 'approvals'])
+            ->with(['items', 'department', 'approvals', 'narrativeReport'])
             ->paginate(10);
+    }
+
+    /** ✅ Finished reservations that still need a narrative report. */
+    #[Computed]
+    public function reportsDue(): int
+    {
+        return auth()->user()->can('reports.view-own')
+            ? \App\Support\NarrativeReports::dueFor(Auth::user())->count()
+            : 0;
+    }
+
+    /** ✅ Can a narrative report be written / opened for this reservation? */
+    public function canReport(ResourceRequest $request): bool
+    {
+        return auth()->user()->can('reports.view-own')
+            && ($request->narrativeReport || \App\Support\NarrativeReports::isReportable($request));
     }
 
     /** ✅ Endorsed by the Program Head and the Admin hasn't decided yet. */

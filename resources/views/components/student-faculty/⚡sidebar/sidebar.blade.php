@@ -99,8 +99,16 @@ lg:block lg:-translate-x-full lg:end-auto lg:bottom-0"
                 <polyline points="9 22 9 12 15 12 15 22"/>
               </svg>
               Reserve Facility
+              @php
+                $reportsDue = auth()->user()->can('reports.view-own')
+                    ? \App\Support\NarrativeReports::dueFor(auth()->user())->count()
+                    : 0;
+              @endphp
+              {{-- ✅ Narrative reports still to write --}}
+              @if($reportsDue > 0)
+                <span class="ms-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white" title="{{ $reportsDue }} narrative {{ $reportsDue === 1 ? 'report' : 'reports' }} to write">{{ $reportsDue }}</span>
               {{-- Active indicator dot --}}
-              @if(request()->routeIs('portal.reservation') || request()->routeIs('portal.create-reservation'))
+              @elseif(request()->routeIs('portal.reservation') || request()->routeIs('portal.create-reservation'))
                 <span class="ms-auto w-1.5 h-1.5 rounded-full bg-white/60"></span>
               @endif
             </a>

@@ -18,3 +18,16 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Notification bell: small swing every few seconds while there are unread items */
+@keyframes bell-swing {
+    0%, 70%, 100% { transform: rotate(0); }
+    74% { transform: rotate(14deg); }
+    80% { transform: rotate(-12deg); }
+    86% { transform: rotate(8deg); }
+    92% { transform: rotate(-4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [class*="bell-swing"] { animation: none !important; }
+}

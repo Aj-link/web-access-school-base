@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Request extends Model
@@ -58,6 +59,12 @@ public function approvals(): HasMany
 public function notifications(): HasMany
 {
     return $this->hasMany(Notification::class);
+}
+
+/** ✅ The narrative report written after this facility reservation, if any. */
+public function narrativeReport(): HasOne
+{
+    return $this->hasOne(NarrativeReport::class);
 }
 
 }

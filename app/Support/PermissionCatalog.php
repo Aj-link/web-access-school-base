@@ -32,6 +32,8 @@ class PermissionCatalog
         // Faculty
         'facility-requests'     => ['Facility Requests',     'Booking rooms.'],
         'material-requests'     => ['Material Requests',     'Requesting materials and supplies.'],
+        // All roles
+        'reports'               => ['Narrative Reports',     'Reports written after a facility reservation: faculty write them, the Program Head notes them, the Admin sees all.'],
     ];
 
     /** permission => label shown next to its checkbox */
@@ -102,13 +104,17 @@ class PermissionCatalog
         'material-requests.create'   => 'Create',
         'material-requests.update'   => 'Edit',
         'material-requests.cancel'   => 'Cancel',
+
+        'reports.view-own'        => 'Write & view own reports',
+        'reports.view-department' => 'View & note department reports',
+        'reports.view-all'        => 'View all reports',
     ];
 
     /** Groups each role's pages use. Other (custom) roles get the Admin list. */
     public const ROLE_GROUPS = [
-        'admin'        => ['program-head-requests', 'borrowed-items', 'stock-materials', 'stock-history', 'calendar', 'facility-schedule', 'users', 'departments', 'audit'],
-        'program head' => ['members', 'requests', 'program-head-requests', 'borrowed-items', 'calendar', 'allocations', 'audit'],
-        'faculty'      => ['facility-requests', 'material-requests', 'borrowed-items', 'calendar'],
+        'admin'        => ['program-head-requests', 'borrowed-items', 'stock-materials', 'stock-history', 'calendar', 'facility-schedule', 'users', 'departments', 'audit', 'reports'],
+        'program head' => ['members', 'requests', 'program-head-requests', 'borrowed-items', 'calendar', 'allocations', 'audit', 'reports'],
+        'faculty'      => ['facility-requests', 'material-requests', 'borrowed-items', 'calendar', 'reports'],
     ];
 
     /** Permissions a role's pages never use (kept off its checklist). */
@@ -116,14 +122,18 @@ class PermissionCatalog
         'admin' => [
             'program-head-requests.create', 'program-head-requests.update', 'program-head-requests.delete',
             'audit.view-own-department',
+            'reports.view-own', 'reports.view-department',
         ],
         'program head' => [
             'program-head-requests.approve', 'program-head-requests.reject', 'program-head-requests.view-all',
             'requests.view-all',
             'allocations.manage',
             'audit.view-all',
+            'reports.view-own', 'reports.view-all',
         ],
-        'faculty' => [],
+        'faculty' => [
+            'reports.view-department', 'reports.view-all',
+        ],
     ];
 
     /**

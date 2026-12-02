@@ -149,11 +149,6 @@
             </div>
         </div>
 
-        <div class="mt-6 flex justify-end">
-            <a href="{{ route('coordinator.settings') }}"
-               class="text-sm font-medium text-[#123524] dark:text-green-400 hover:underline">
-                Looking to change your password? Go to Settings →
-            </a>
-        </div>
+        @include('partials.password-card', ['settingsRoute' => route('coordinator.settings')])
     </div>
 </div>

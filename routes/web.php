@@ -16,12 +16,18 @@ Route::livewire('/printable', 'auth::print.print-receipt')
     ->middleware(['auth', 'approved'])
     ->name('printable.receipt');
 
+// ✅ Printable narrative report — owner / same-department program head / admin (checked in the page)
+Route::livewire('/narrative-report/{id}/print', 'pages::narrative-report-print')
+    ->middleware(['auth', 'approved'])
+    ->name('narrative-report.print');
+
 
 Route::middleware(['auth', 'approved', 'admin'])->prefix('admin')->group(function () {
     Route::livewire('/dashboard', 'pages::admin.dashboard')->name('admin.dashboard');
     Route::livewire('/students', 'pages::admin.student')->name('admin.students');
     Route::livewire('/audit-logs', 'pages::admin.audit-logs')->name('admin.audit-logs');
     Route::livewire('/settings', 'pages::admin.settings')->name('admin.settings');
+    Route::livewire('/profile', 'pages::admin.profile')->name('admin.profile');
 
     //user
     Route::livewire('/users', 'pages::admin.user.view-user')->name('admin.users');
@@ -56,6 +62,10 @@ Route::middleware(['auth', 'approved', 'admin'])->prefix('admin')->group(functio
     Route::livewire('/inventory-stock-material', 'pages::admin.inventory.stock-material')->name('admin.inventory-stock-material');
     Route::livewire('/inventory-stock-history', 'pages::admin.inventory.stock-history')->name('admin.inventory-stock-history');
     Route::livewire('/borrowed-items', 'pages::admin.inventory.borrowed-item')->name('admin.borrowed-items');
+
+    //Narrative reports (read only)
+    Route::livewire('/narrative-reports', 'pages::admin.narrative-reports.list')->name('admin.narrative-reports');
+    Route::livewire('/narrative-reports/{id}', 'pages::admin.narrative-reports.show')->name('admin.narrative-reports.show');
 });
 
 
@@ -77,6 +87,10 @@ Route::middleware(['auth', 'approved', 'program head', 'department'])->prefix('p
 
     //Calendar (my department's approved reservations and material requests)
     Route::livewire('/calendar', 'pages::coordinator.calendar')->name('coordinator.calendar');
+
+    //Narrative reports (note / return for revision)
+    Route::livewire('/narrative-reports', 'pages::coordinator.narrative-reports.list')->name('coordinator.narrative-reports');
+    Route::livewire('/narrative-reports/{id}', 'pages::coordinator.narrative-reports.show')->name('coordinator.narrative-reports.show');
 
     //Request to admin
     Route::livewire('/request-to-admin/view-request', 'pages::coordinator.request-to-admin.view-request')->name('coordinator.request-to-admin.view-request');
@@ -103,6 +117,7 @@ Route::middleware(['auth', 'approved', 'role:faculty', 'department'])->prefix('p
     Route::livewire('/reservation', 'pages::student-faculty.reservation.view-reservation')->name('portal.reservation');
     Route::livewire('/reservation/create', 'pages::student-faculty.reservation.create-reservation')->name('portal.create-reservation');
     Route::livewire('/reservation/{id}/edit', 'pages::student-faculty.reservation.edit-reservation')->name('portal.edit-reservation');
+    Route::livewire('/reservation/{id}/report', 'pages::student-faculty.reservation.narrative-report')->name('portal.narrative-report');
 
     //Create material request
     Route::livewire('/material', 'pages::student-faculty.material.view-material')->name('portal.material');

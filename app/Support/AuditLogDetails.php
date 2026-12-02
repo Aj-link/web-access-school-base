@@ -29,6 +29,7 @@ class AuditLogDetails
         'resources'     => 'resource',
         'departments'   => 'department',
         'roles'         => 'role',
+        'narrative_reports' => 'narrative report',
     ];
 
     /** Fields never shown. */
@@ -116,6 +117,11 @@ class AuditLogDetails
                 : 'Account updated' . (! empty($r['status']) && $r['status'] !== 'approved' ? ' · ' . ucfirst((string) $r['status']) : ''),
             $log->table_name === 'resources'   => static::resourceLine($r, (string) $log->action),
             $log->table_name === 'departments' => 'Department · ' . ($r['department_name'] ?? '—'),
+            $log->table_name === 'narrative_reports' => collect([
+                'Narrative report',
+                ! empty($r['status']) ? ucfirst((string) $r['status']) : null,
+                ! empty($r['title']) ? '“' . \Illuminate\Support\Str::limit((string) $r['title'], 40) . '”' : null,
+            ])->filter()->implode(' · '),
             default => static::title($log),
         };
     }
@@ -128,6 +134,7 @@ class AuditLogDetails
         return match ($log->table_name) {
             'requests'      => isset($r['id']) ? (int) $r['id'] : null,
             'request_items' => isset($r['request_id']) ? (int) $r['request_id'] : null,
+            'narrative_reports' => isset($r['request_id']) ? (int) $r['request_id'] : null,
             default         => null,
         };
     }

@@ -149,12 +149,6 @@
             </div>
         </div>
 
-        {{-- Link to Settings --}}
-        <div class="mt-6 flex justify-end">
-            <a href="{{ route('portal.settings') }}"
-               class="text-sm font-medium text-[#1C6B45] dark:text-[#7FBF8E] hover:underline">
-                Looking to change your password? Go to Settings →
-            </a>
-        </div>
+        @include('partials.password-card', ['settingsRoute' => route('portal.settings')])
     </div>
 </div>

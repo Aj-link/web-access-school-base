@@ -67,22 +67,47 @@
                         get showAll() { return $wire.showAll; },
                         get notifications() { return $wire.notifications; },
                         markAllAsRead() { $wire.markAllAsRead(); },
-                        openNotification(id) { $wire.openNotification(id); },
-                        toggleAll() { $wire.toggleShowAll(); }
+                        openNotification(id) { this.open = false; $wire.openNotification(id); },
+                        toggleAll() { $wire.toggleShowAll(); },
+                        chipLabel(n) {
+                            return {
+                                approved: 'Approved', rejected: 'Rejected', overdue: 'Overdue',
+                                noted: 'Report noted', revise: 'Revise report',
+                                endorsed: 'Endorsed', returned: 'Returned', assigned: 'Assigned to you', cancelled: 'Cancelled'
+                            }[n.action_status] ?? (n.is_facility ? 'Facility' : 'Material');
+                        },
+                        chipClass(n) {
+                            if (['approved', 'noted', 'returned'].includes(n.action_status)) return 'bg-[#1C6B45]/12 text-[#1C6B45] ring-[#1C6B45]/20 dark:bg-[#1C6B45]/25 dark:text-[#9FD3AE] dark:ring-[#7FBF8E]/20';
+                            if (['rejected', 'overdue', 'revise'].includes(n.action_status)) return 'bg-[#B8352A]/10 text-[#B8352A] ring-[#B8352A]/20 dark:bg-[#B8352A]/20 dark:text-red-300 dark:ring-red-400/20';
+                            if (n.action_status === 'endorsed') return 'bg-[#123524] text-white ring-[#123524] dark:bg-[#1C6B45] dark:ring-[#1C6B45]';
+                            return 'bg-gray-100 text-gray-600 ring-gray-200 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-neutral-700';
+                        },
+                        iconClass(n) {
+                            if (['overdue', 'rejected', 'revise'].includes(n.action_status)) return 'bg-[#B8352A]/10 text-[#B8352A] dark:bg-[#B8352A]/20 dark:text-red-300';
+                            if (n.is_facility) return 'bg-[#123524] text-white dark:bg-[#1C6B45]';
+                            return 'bg-[#E8F3EC] text-[#2F8A5B] dark:bg-[#1C6B45]/25 dark:text-[#9FD3AE]';
+                        }
                     }"
+                    @keydown.escape.window="open = false"
                     class="inline-flex items-center relative">
 
                     {{-- Bell Button --}}
                     <button @click="open = !open"
-                        class="relative flex justify-center items-center size-8 sm:size-9 text-sm text-gray-600 dark:text-neutral-300 rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800 focus:outline-hidden focus:bg-gray-100 dark:focus:bg-neutral-800 transition"
-                        aria-label="Notifications">
-                        <svg class="shrink-0 size-5 dark:text-amber-400" xmlns="http://www.w3.org/2000/svg" fill="none"
-                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        class="relative flex justify-center items-center size-8 sm:size-9 text-sm rounded-full transition focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1C6B45]/40"
+                        :class="open
+                            ? 'bg-[#E8F3EC] text-[#1C6B45] dark:bg-[#1C6B45]/25 dark:text-[#9FD3AE]'
+                            : 'text-gray-600 hover:bg-[#F3F8F5] hover:text-[#1C6B45] dark:text-neutral-300 dark:hover:bg-[#1C6B45]/20 dark:hover:text-[#9FD3AE]'"
+                        :aria-expanded="open"
+                        :aria-label="unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'">
+                        <svg class="shrink-0 size-4.5 sm:size-5"
+                            :class="unreadCount > 0 && !open ? 'origin-top animate-[bell-swing_2.4s_ease-in-out_infinite]' : ''"
+                            xmlns="http://www.w3.org/2000/svg" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                             <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                         </svg>
                         <span x-show="unreadCount > 0" x-cloak
-                            class="absolute -top-0.5 -end-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-[#B8352A] rounded-full border-2 border-white animate-pulse">
+                            class="absolute -top-0.5 -end-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold leading-none text-white bg-[#B8352A] rounded-full ring-2 ring-white dark:ring-neutral-900 shadow-sm">
                             <span x-text="unreadCount > 9 ? '9+' : unreadCount"></span>
                         </span>
                     </button>
@@ -98,50 +123,60 @@
                             x-transition:leave="transition ease-in duration-150"
                             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                             x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                            class="fixed left-3 right-3 sm:left-auto sm:right-4 top-16 w-auto sm:w-96 max-w-full bg-white dark:bg-[#16281F] border border-[#E4E1D8] dark:border-[#2A4B3A] rounded-2xl shadow-2xl z-[70] overflow-hidden"
+                            class="fixed left-3 right-3 sm:left-auto sm:right-4 top-16 w-auto sm:w-96 max-w-full bg-white dark:bg-[#16281F] border border-gray-200 dark:border-[#2A4B3A] rounded-2xl shadow-2xl shadow-[#123524]/10 z-[70] overflow-hidden origin-top-right"
                             style="display: none;">
 
                             {{-- Header --}}
-                            <div class="flex items-center justify-between px-4 py-3 bg-[#F3F8F5] dark:bg-[#0E1A14] border-b border-[#E4E1D8] dark:border-[#2A4B3A]">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <svg class="size-4 text-[#1C6B45] dark:text-[#7FBF8E] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                                    </svg>
-                                    <h3 class="text-sm font-semibold text-[#123524] dark:text-white truncate">Notifications</h3>
-                                    <span x-show="unreadCount > 0"
-                                        class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-[#B8352A] rounded-full shrink-0"
-                                        x-text="unreadCount"></span>
+                            <div class="flex items-center justify-between gap-3 px-4 py-3.5 bg-[#F3F8F5] dark:bg-[#0E1A14] border-b border-gray-200 dark:border-[#2A4B3A]">
+                                <div class="min-w-0">
+                                    <h3 class="text-sm font-semibold text-[#123524] dark:text-white">Notifications</h3>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"
+                                        x-text="unreadCount > 0 ? `${unreadCount} new ${unreadCount === 1 ? 'update' : 'updates'}` : 'You\'re all caught up'"></p>
                                 </div>
                                 <button x-show="unreadCount > 0"
                                     @click="markAllAsRead()"
-                                    class="text-xs text-[#1C6B45] hover:text-[#123524] dark:text-[#7FBF8E] font-medium hover:underline transition shrink-0 whitespace-nowrap ms-2">
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#1C6B45] dark:text-[#7FBF8E] rounded-full hover:bg-[#E8F3EC] dark:hover:bg-[#1C6B45]/25 transition shrink-0 whitespace-nowrap">
+                                    <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                                    </svg>
                                     Mark all read
                                 </button>
                             </div>
 
                             {{-- Notifications List --}}
-                            <div class="max-h-[60vh] sm:max-h-80 overflow-y-auto divide-y divide-[#E4E1D8] dark:divide-[#2A4B3A]">
+                            <div class="max-h-[60vh] sm:max-h-96 overflow-y-auto divide-y divide-gray-100 dark:divide-[#2A4B3A]">
 
                                 <template x-for="notification in notifications" :key="notification.id">
                                     <div @click="openNotification(notification.id)"
-                                        class="px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer"
+                                        class="relative px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer"
                                         :class="notification.status === 'pending'
-                                            ? 'bg-[#E8F3EC]/60 hover:bg-[#E8F3EC] dark:bg-[#1C6B45]/15 dark:hover:bg-[#1C6B45]/25'
+                                            ? 'bg-[#E8F3EC]/50 hover:bg-[#E8F3EC] dark:bg-[#1C6B45]/15 dark:hover:bg-[#1C6B45]/25'
                                             : 'hover:bg-[#F3F8F5] dark:hover:bg-[#0E1A14]/50'">
+
+                                        {{-- Unread accent bar --}}
+                                        <span x-show="notification.status === 'pending'"
+                                            class="absolute inset-y-0 left-0 w-1 bg-[#1C6B45] dark:bg-[#7FBF8E]"></span>
 
                                         {{-- Icon --}}
                                         <div class="shrink-0 mt-0.5">
-                                            <div class="w-8 h-8 rounded-full flex items-center justify-center"
-                                                :class="notification.is_facility
-                                                    ? 'bg-[#123524] text-white dark:bg-[#1C6B45]'
-                                                    : 'bg-[#E8F3EC] dark:bg-[#1C6B45]/25 text-[#2F8A5B] dark:text-[#9FD3AE]'">
-                                                <template x-if="notification.is_facility">
-                                                    <svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                            <div class="w-9 h-9 rounded-full flex items-center justify-center" :class="iconClass(notification)">
+                                                <template x-if="notification.action_status === 'overdue'">
+                                                    <svg class="size-4.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                                    </svg>
+                                                </template>
+                                                <template x-if="['noted', 'revise'].includes(notification.action_status)">
+                                                    <svg class="size-4.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                                    </svg>
+                                                </template>
+                                                <template x-if="!['overdue', 'noted', 'revise'].includes(notification.action_status) && notification.is_facility">
+                                                    <svg class="size-4.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21m4.5 0v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21" />
                                                     </svg>
                                                 </template>
-                                                <template x-if="!notification.is_facility">
-                                                    <svg class="size-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                                <template x-if="!['overdue', 'noted', 'revise'].includes(notification.action_status) && !notification.is_facility">
+                                                    <svg class="size-4.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
                                                     </svg>
                                                 </template>
@@ -150,24 +185,19 @@
 
                                         {{-- Content --}}
                                         <div class="flex-1 min-w-0">
-                                            <div class="flex items-center gap-2 mb-0.5 flex-wrap">
-                                                <span class="text-xs font-medium px-1.5 py-0.5 rounded-md"
-                                                    :class="notification.action_status === 'approved'
-                                                        ? 'bg-[#1C6B45]/15 text-[#1C6B45] dark:bg-[#1C6B45]/25 dark:text-[#7FBF8E]'
-                                                        : (notification.action_status === 'rejected' || notification.action_status === 'overdue'
-                                                            ? 'bg-[#B8352A]/15 text-[#B8352A]'
-                                                            : 'bg-gray-100 text-gray-600 dark:bg-neutral-700 dark:text-neutral-300')"
-                                                    x-text="notification.action_status === 'approved' ? 'Approved'
-                                                        : (notification.action_status === 'rejected' ? 'Rejected'
-                                                        : (notification.action_status === 'overdue' ? 'Overdue' : 'Info'))">
-                                                </span>
+                                            <div class="flex items-start justify-between gap-2">
+                                                <span class="text-[11px] font-medium px-1.5 py-0.5 rounded-md ring-1 ring-inset"
+                                                    :class="chipClass(notification)"
+                                                    x-text="chipLabel(notification)"></span>
+                                                <span class="shrink-0 text-[11px] text-gray-400 dark:text-gray-500 whitespace-nowrap mt-0.5"
+                                                    x-text="notification.time_ago"></span>
                                             </div>
-                                            <p class="text-sm font-medium text-gray-800 dark:text-gray-200 break-words line-clamp-2"
+                                            <p class="mt-1 text-sm text-gray-800 dark:text-gray-100 break-words line-clamp-3"
+                                                :class="notification.status === 'pending' ? 'font-semibold' : 'font-medium'"
                                                 x-text="notification.purpose"></p>
-                                            <p class="text-xs text-gray-500 dark:text-gray-400 break-words line-clamp-2"
-                                                x-text="notification.message"></p>
-                                            <p class="text-xs text-gray-400 dark:text-gray-500 mt-1"
-                                                x-text="notification.time_ago"></p>
+                                            <p x-show="notification.message"
+                                                class="text-xs text-gray-500 dark:text-gray-400 break-words line-clamp-1 mt-0.5"
+                                                x-text="notification.message ? 'Purpose: ' + notification.message : ''"></p>
                                         </div>
 
                                     </div>
@@ -175,20 +205,20 @@
 
                                 {{-- Empty State --}}
                                 <div x-show="notifications.length === 0" class="py-10 sm:py-12 text-center px-4">
-                                    <div class="w-14 h-14 rounded-full bg-[#F3F8F5] dark:bg-[#0E1A14] flex items-center justify-center mx-auto mb-3">
+                                    <div class="w-14 h-14 rounded-full bg-[#E8F3EC] dark:bg-[#1C6B45]/20 flex items-center justify-center mx-auto mb-3">
                                         <svg class="size-7 text-[#1C6B45] dark:text-[#7FBF8E]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                         </svg>
                                     </div>
-                                    <p class="text-sm font-medium text-[#123524] dark:text-gray-300">No notifications yet</p>
-                                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">You'll see updates on your requests here</p>
+                                    <p class="text-sm font-medium text-[#123524] dark:text-gray-200">You're all caught up</p>
+                                    <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">Updates on your reservations and requests will show up here</p>
                                 </div>
 
                             </div>
 
                             {{-- Footer: View all / Show less (only when there are more than 10) --}}
                             <div x-show="totalCount > 10"
-                                class="px-4 py-2.5 bg-[#F3F8F5] dark:bg-[#0E1A14] border-t border-[#E4E1D8] dark:border-[#2A4B3A] text-center">
+                                class="px-4 py-2.5 bg-[#F3F8F5] dark:bg-[#0E1A14] border-t border-gray-200 dark:border-[#2A4B3A] text-center">
                                 <button type="button" @click="toggleAll()"
                                     class="text-xs font-medium text-[#1C6B45] hover:text-[#123524] dark:text-[#7FBF8E] hover:underline transition"
                                     x-text="showAll ? 'Show less ↑' : 'View all notifications →'">

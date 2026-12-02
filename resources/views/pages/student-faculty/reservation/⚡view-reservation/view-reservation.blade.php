@@ -26,6 +26,19 @@
                 @endcan
             </x-portal.page-header>
 
+            {{-- ✅ Narrative reports still to write --}}
+            @if ($this->reportsDue > 0)
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
+                    <p class="text-amber-800 dark:text-amber-200">
+                        <span class="font-semibold">{{ $this->reportsDue }} {{ $this->reportsDue === 1 ? 'reservation needs' : 'reservations need' }} a narrative report.</span>
+                        Tell your Program Head how the activity went.
+                    </p>
+                    @if ($tab !== 'past')
+                        <button type="button" wire:click="$set('tab', 'past')" class="text-xs font-semibold text-amber-800 dark:text-amber-200 underline underline-offset-2">Show them</button>
+                    @endif
+                </div>
+            @endif
+
             <div class="@container bg-white dark:bg-neutral-800 rounded-xl border border-gray-200 dark:border-neutral-700 overflow-hidden">
 
                 {{-- ✅ Tabs: what's coming up / what's done / what didn't go through --}}
@@ -110,6 +123,18 @@
                                                     View
                                                 </a>
                                             @endcan
+
+                                            {{-- ✅ Narrative report (after the reservation has ended) --}}
+                                            @if ($this->canReport($request))
+                                                @php $nr = $request->narrativeReport; @endphp
+                                                <a href="{{ route('portal.narrative-report', $request->id) }}" wire:navigate
+                                                    class="px-3 py-1.5 @3xl:px-2.5 @3xl:py-1 text-xs font-semibold rounded-md transition
+                                                        {{ ! $nr ? 'bg-[#123524] text-white hover:bg-[#0B2418]'
+                                                            : ($nr->status === 'returned' ? 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-300'
+                                                            : 'bg-[#E8F3EC] text-[#1C6B45] hover:bg-[#d6eadd] dark:bg-[#1C6B45]/25 dark:text-[#9FD3AE]') }}">
+                                                    {{ ! $nr ? 'Write report' : ($nr->status === 'returned' ? 'Revise report' : ($nr->status === 'noted' ? '✓ Report noted' : 'Report sent')) }}
+                                                </a>
+                                            @endif
 
                                             @if($request->status === 'pending')
                                                 {{-- ✅ Edit — not once it's endorsed to the Admin --}}

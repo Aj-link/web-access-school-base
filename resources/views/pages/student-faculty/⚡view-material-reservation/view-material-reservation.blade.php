@@ -33,7 +33,7 @@
             <div class="min-w-0">
                 <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#123524] dark:text-white">
                     {{ $isFacility ? 'Facility reservation' : 'Material request' }}
-                    <span class="font-normal text-gray-400 dark:text-gray-500">#{{ $requestModel->id }}</span>
+
                 </h1>
                 <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
                     Submitted {{ $requestModel->created_at->format('M d, Y · h:i A') }}
@@ -129,7 +129,19 @@
 
         </div>
 
-        <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-100 dark:border-gray-700 flex justify-end gap-2">
+        <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900/40 border-t border-gray-100 dark:border-gray-700 flex flex-wrap justify-end gap-2">
+            {{-- ✅ Narrative report, once the reservation has ended --}}
+            @if($this->narrativeReport || $this->canWriteReport)
+                @php $nr = $this->narrativeReport; @endphp
+                @if(! $nr)
+                    <p class="me-auto self-center text-xs text-gray-500 dark:text-gray-400">How did it go? Your Program Head is waiting for your report.</p>
+                @endif
+                <a href="{{ route('portal.narrative-report', $requestModel->id) }}" wire:navigate
+                   class="px-4 py-2 text-sm font-semibold rounded-lg transition {{ $nr ? 'bg-white dark:bg-gray-800 text-[#123524] dark:text-white border border-[#1C6B45]/30 dark:border-neutral-600 hover:bg-[#F3F8F5] dark:hover:bg-neutral-700' : 'bg-[#123524] text-white hover:bg-[#0B2418]' }}">
+                    {{ ! $nr ? 'Write narrative report' : ($nr->status === 'returned' ? 'Revise narrative report' : 'View narrative report') }}
+                </a>
+            @endif
+
             @if($status === 'pending')
                 <a href="{{ $isFacility ? route('portal.edit-reservation', $requestModel->id) : route('portal.edit-material', $requestModel->id) }}" wire:navigate
                    class="px-4 py-2 text-sm font-semibold bg-white dark:bg-gray-800 text-[#123524] dark:text-white border border-[#1C6B45]/30 dark:border-neutral-600 rounded-lg hover:bg-[#F3F8F5] dark:hover:bg-neutral-700 transition">

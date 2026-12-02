@@ -6,6 +6,7 @@ use App\Support\BookingDate;
 use App\Support\TimeSlots;
 use App\Models\Request as ResourceRequest;
 use App\Models\RequestItem;
+use App\Models\RequestType;
 use App\Models\Resource;
 use App\Models\ResourceType;
 use App\Models\Notification;
@@ -358,7 +359,7 @@ new #[Layout('layouts.student-faculty')] class extends Component
         $request = ResourceRequest::create([
             'user_id'                          => Auth::id(),
             'department_id'                    => $departmentId,
-            'request_type_id'                  => 1,
+            'request_type_id'                  => RequestType::FACILITY,
             'purpose'                          => $this->purpose,
             'status'                           => 'pending',
             'current_responsibility_center_id' => Auth::user()->responsibility_center_id,

@@ -68,7 +68,7 @@ lg:block lg:-translate-x-full lg:end-auto lg:bottom-0"
       @endcanany
 
       {{-- Manage Request --}}
-      @canany(['requests.view-department', 'calendar.view'])
+      @canany(['requests.view-department', 'calendar.view', 'reports.view-department'])
       <div class="pt-3 mt-3 flex flex-col border-t border-gray-200 dark:border-neutral-700 first:border-t-0 first:pt-0 first:mt-0">
         <span class="block ps-2.5 mb-2 font-medium text-[10px] tracking-wider uppercase text-[#1C6B45]/80 dark:text-[#7FBF8E]">
           Manage Request
@@ -101,6 +101,27 @@ lg:block lg:-translate-x-full lg:end-auto lg:bottom-0"
                 <line x1="3" y1="10" x2="21" y2="10"/>
               </svg>
               <span class="truncate">Calendar</span>
+            </a>
+          </li>
+          @endcan
+          {{-- ✅ Narrative reports from faculty, after a facility reservation --}}
+          @can('reports.view-department')
+          @php
+            $reportsToReview = \App\Models\NarrativeReport::where('department_id', auth()->user()->department_id)
+                ->where('status', \App\Models\NarrativeReport::SUBMITTED)
+                ->count();
+          @endphp
+          <li>
+            <a class="w-full flex items-center gap-x-2.5 py-2 px-2.5 text-sm rounded-lg transition min-w-0
+                {{ request()->routeIs('coordinator.narrative-reports*')
+                    ? 'bg-[#E8F3EC] text-[#123524] font-semibold dark:bg-[#1C6B45]/25 dark:text-[#9FD3AE]'
+                    : 'text-gray-700 dark:text-neutral-300 hover:bg-[#F3F8F5] dark:hover:bg-neutral-800' }}
+                focus:outline-hidden focus:bg-[#F3F8F5] dark:focus:bg-neutral-800" href="{{ route('coordinator.narrative-reports') }}">
+              <svg class="shrink-0 size-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
+              <span class="truncate">Narrative Reports</span>
+              @if ($reportsToReview > 0)
+                <span class="ms-auto px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-[#B8352A] text-white">{{ $reportsToReview }}</span>
+              @endif
             </a>
           </li>
           @endcan

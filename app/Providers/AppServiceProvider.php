@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
         Department::observe(AuditLogObserver::class);
         // ✅ rooms (add, rename, maintenance, delete) and materials (add, edit, delete)
         \App\Models\Resource::observe(AuditLogObserver::class);
+        // ✅ narrative reports (submitted, noted, returned for revision)
+        \App\Models\NarrativeReport::observe(AuditLogObserver::class);
 
         // ✅ Login and logout logging
         Event::listen(Login::class, [LogAuthActivity::class, 'handleLogin']);

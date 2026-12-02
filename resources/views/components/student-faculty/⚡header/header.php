@@ -51,6 +51,14 @@ new class extends Component
 
         $actionStatus = match (true) {
             $n->type === 'Overdue'             => 'overdue',   // ✅ Program Head reminder
+            // ✅ Narrative report noted / returned by the Program Head
+            $n->type === 'Report' && str_contains($message, 'returned') => 'revise',
+            $n->type === 'Report'              => 'noted',
+            // ✅ Clear labels instead of a gray "Info"
+            $n->type === 'Return' && str_contains($message, 'assigned') => 'assigned',
+            $n->type === 'Return'              => 'returned',
+            str_contains($message, 'cancel') || str_contains($message, 'withdrawn') => 'cancelled',
+            str_contains($message, 'forwarded') => 'endorsed',
             str_contains($message, 'rejected') => 'rejected',
             str_contains($message, 'approved') => 'approved',
             default                            => 'info',
@@ -119,6 +127,11 @@ new class extends Component
         // ✅ Overdue reminder → open my Borrowed Items
         if ($notification->type === 'Overdue') {
             return route('portal.borrowed-items');
+        }
+
+        // ✅ Narrative report noted / returned → open that report
+        if ($notification->type === 'Report' && $notification->request_id) {
+            return route('portal.narrative-report', $notification->request_id);
         }
 
         $message = strtolower($notification->message);

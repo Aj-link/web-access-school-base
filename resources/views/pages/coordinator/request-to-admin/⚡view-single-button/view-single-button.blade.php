@@ -17,7 +17,7 @@
             <div class="px-6 py-5 border-b border-gray-200 dark:border-neutral-700 flex items-start justify-between gap-4">
                 <div>
                     <h2 class="text-xl font-semibold text-gray-800 dark:text-neutral-200">
-                        {{ $requestModel->requestType->type_name ?? 'Request' }} <span class="text-gray-400 dark:text-neutral-500 font-normal">#{{ $requestModel->id }}</span>
+                        {{ $requestModel->requestType->type_name ?? 'Request' }}
                     </h2>
                     <p class="text-sm text-gray-500 dark:text-neutral-400">
                         Submitted {{ $requestModel->created_at->format('M d, Y \a\t h:i A') }}

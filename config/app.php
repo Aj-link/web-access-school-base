@@ -68,6 +68,12 @@ return [
     'timezone' => env('APP_TIMEZONE', 'Asia/Manila'),
 
     /*
+    | ✅ Narrative reports are only asked for reservations held on or after this date
+    |    (the day the feature started). Older reservations never need one.
+    */
+    'narrative_reports_from' => env('NARRATIVE_REPORTS_FROM', '2026-12-03'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

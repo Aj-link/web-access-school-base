@@ -39,6 +39,20 @@ new #[Layout('layouts.student-faculty')] class extends Component
             ->first();
     }
 
+    /** ✅ The narrative report of this reservation, if one was written. */
+    public function getNarrativeReportProperty(): ?\App\Models\NarrativeReport
+    {
+        return $this->isFacility ? $this->requestModel->narrativeReport()->first() : null;
+    }
+
+    /** ✅ Approved reservation that has ended → a narrative report can be written. */
+    public function getCanWriteReportProperty(): bool
+    {
+        return $this->isFacility
+            && auth()->user()->can('reports.view-own')
+            && \App\Support\NarrativeReports::isReportable($this->requestModel);
+    }
+
     public function cancelRequest()
     {
         if ($this->requestModel->status !== 'pending') {

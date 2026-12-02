@@ -79,6 +79,22 @@ new class extends Component
             ];
         }
 
+        // ✅ A faculty member submitted / resubmitted a narrative report
+        if ($n->type === 'Report') {
+            return [
+                'id'            => $n->id,
+                'type'          => 'Report',
+                'is_facility'   => true,
+                'requester'     => $n->request->user->name ?? 'Faculty',
+                'department'    => $n->request->department->department_name ?? '—',
+                'purpose'       => $n->message,
+                'status'        => $n->status,
+                'action_status' => 'report',
+                'request_id'    => $n->request_id,
+                'time_ago'      => $n->created_at->diffForHumans(),
+            ];
+        }
+
         $message = strtolower($n->message);
 
         $actionStatus = match (true) {
@@ -160,6 +176,15 @@ new class extends Component
         // ✅ Student / faculty return → Students & Faculty tab
         if ($notification->type === 'Return') {
             return route('coordinator.borrowed-items');
+        }
+
+        // ✅ Narrative report → open it (or the list if it was removed)
+        if ($notification->type === 'Report') {
+            $reportId = \App\Models\NarrativeReport::where('request_id', $notification->request_id)->value('id');
+
+            return $reportId
+                ? route('coordinator.narrative-reports.show', $reportId)
+                : route('coordinator.narrative-reports');
         }
 
         $message = strtolower($notification->message);
