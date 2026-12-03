@@ -14,6 +14,8 @@
         <p class="text-sm text-gray-500 dark:text-neutral-400">
             @if ($report->status !== \App\Models\NarrativeReport::NOTED)
                 <span class="font-semibold text-amber-700 dark:text-amber-300">Not noted yet</span> — the “Noted by” line stays blank until the Program Head notes it.
+            @elseif (! $report->admin_noted_at)
+                <span class="font-semibold text-amber-700 dark:text-amber-300">Not noted by the Admin yet</span> — the “Received by” line stays blank until the Admin notes it.
             @else
                 Ready to print.
             @endif
@@ -129,9 +131,9 @@
             </div>
             <div>
                 <p class="text-left text-xs text-gray-500 mb-8">Received by:</p>
-                <p class="border-b border-gray-800 pb-0.5 min-h-[1.5rem]">&nbsp;</p>
+                <p class="font-bold uppercase border-b border-gray-800 pb-0.5 min-h-[1.5rem]">{{ $report->admin_noted_at ? ($report->adminNoter?->name ?? '') : '' }}</p>
                 <p class="text-xs text-gray-600 mt-1">Admin</p>
-                <p class="text-[11px] text-gray-500">&nbsp;</p>
+                <p class="text-[11px] text-gray-500">{{ $report->admin_noted_at?->format('M d, Y') }}&nbsp;</p>
             </div>
         </section>
     </article>

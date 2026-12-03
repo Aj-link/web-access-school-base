@@ -154,6 +154,21 @@ class NarrativeReports
     }
 
     /** Program Head noted / returned it → the faculty member. */
+    /** ✅ Tell the faculty member the Admin noted (received) their report. */
+    public static function notifyAdminNoted(NarrativeReport $report): void
+    {
+        $report->loadMissing('adminNoter');
+        $who = $report->adminNoter?->name ?? 'The Admin';
+
+        Notification::create([
+            'user_id'    => $report->user_id,
+            'request_id' => $report->request_id,
+            'message'    => "{$who} (Admin) noted your narrative report \"{$report->title}\".",
+            'type'       => 'Report',
+            'status'     => 'pending',
+        ]);
+    }
+
     public static function notifyReviewed(NarrativeReport $report): void
     {
         $report->loadMissing('reviewer');

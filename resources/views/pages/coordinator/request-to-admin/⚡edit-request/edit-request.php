@@ -150,7 +150,7 @@ new #[Layout('layouts.coordinator')] class extends Component
         if ($this->request_type_id == RequestType::FACILITY) {
             $rules['facility_name'] = 'required|string|max:255';
             // ✅ 30-minute steps, 7:00 AM – 8:00 PM (see App\Support\TimeSlots)
-            $rules['start_time']    = TimeSlots::rules()['start_time'];
+            $rules['start_time']    = [...TimeSlots::rules()['start_time'], TimeSlots::notPast($this->request_date)];
             $rules['end_time']      = TimeSlots::rules()['end_time'];
         }
 

@@ -35,7 +35,7 @@ new #[Layout('layouts.student-faculty')] class extends Component
             'facility_name'           => 'required|string|max:255',
             'used_date'               => BookingDate::rules(),
             // ✅ 30-minute steps (see App\Support\TimeSlots)
-            'start_time'              => TimeSlots::rules()['start_time'],
+            'start_time'              => [...TimeSlots::rules()['start_time'], TimeSlots::notPast($this->used_date)],
             'end_time'                => TimeSlots::rules()['end_time'],
             'purpose'                 => 'required|string|min:10|max:500',
             'materials.*.resource_id' => 'nullable|exists:resources,id',

@@ -126,5 +126,10 @@
                 <p class="italic">“{{ $report->review_remarks }}”</p>
             @endif
         @endif
+        @if ($report->admin_noted_at)
+            <p class="text-[#1C6B45] dark:text-[#9FD3AE] font-medium">
+                ✓ Noted by {{ $report->adminNoter?->name ?? 'the Admin' }} (Admin) · {{ $report->admin_noted_at->format('M d, Y h:i A') }}
+            </p>
+        @endif
     </div>
 </div>

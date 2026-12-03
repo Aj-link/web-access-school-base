@@ -49,6 +49,8 @@ class NarrativeReport extends Model
         'reviewed_by',
         'reviewed_at',
         'review_remarks',
+        'admin_noted_by',
+        'admin_noted_at',
     ];
 
     protected function casts(): array
@@ -58,6 +60,7 @@ class NarrativeReport extends Model
             'attendees'    => 'integer',
             'submitted_at' => 'datetime',
             'reviewed_at'  => 'datetime',
+            'admin_noted_at' => 'datetime',
         ];
     }
 
@@ -79,6 +82,18 @@ class NarrativeReport extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /** The Admin who noted it (the "Received by" line on the printout). */
+    public function adminNoter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'admin_noted_by');
+    }
+
+    /** ✅ The Admin notes it only after the Program Head has, and only once. */
+    public function canAdminNote(): bool
+    {
+        return $this->status === self::NOTED && ! $this->admin_noted_at;
     }
 
     /** The faculty member can still change it (not noted yet). */

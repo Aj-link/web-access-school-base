@@ -93,6 +93,46 @@ class TimeSlots
         ];
     }
 
+    /**
+     * ✅ True when a booking on $date starting at $start has already started
+     *    (e.g. 7:00 AM today when it is now 10:00 AM). Other days are never past here —
+     *    BookingDate already keeps the date from being before today.
+     */
+    public static function isPast(?string $date, ?string $start): bool
+    {
+        $start = self::normalize($start);
+
+        if (! $date || ! $start) {
+            return false;
+        }
+
+        $at = rescue(fn () => Carbon::parse(Carbon::parse($date)->toDateString() . ' ' . $start), null, false);
+
+        return $at !== null && $at->lte(now());
+    }
+
+    /** Validation rule for start_time: the start must still be ahead of now on $date. */
+    public static function notPast(?string $date): \Closure
+    {
+        return function (string $attribute, $value, \Closure $fail) use ($date) {
+            if (self::isPast($date, $value)) {
+                $fail('This time has already passed. Please pick a later start time or another day.');
+            }
+        };
+    }
+
+    /** The first start on $date that is not past and not taken (by $isTaken), or null. */
+    public static function firstOpenStart(?string $date, ?callable $isTaken = null): ?string
+    {
+        foreach (array_keys(self::starts()) as $start) {
+            if (! self::isPast($date, $start) && ! ($isTaken && $isTaken($start))) {
+                return $start;
+            }
+        }
+
+        return null;
+    }
+
     public static function messages(): array
     {
         return [

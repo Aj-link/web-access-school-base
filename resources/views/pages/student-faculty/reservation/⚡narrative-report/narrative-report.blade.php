@@ -95,8 +95,7 @@
                     <p class="text-xs text-gray-500 dark:text-neutral-400 mb-1.5">How the activity went, who took part, and how it turned out.</p>
                     <textarea id="nr-narrative" wire:model="narrative" rows="8" maxlength="5000"
                         x-on:input="$refs.counter.textContent = $event.target.value.length"
-                        class="{{ $input }} leading-relaxed"
-                        placeholder="The activity started at 1:00 PM with an opening prayer…"></textarea>
+                        class="{{ $input }} leading-relaxed"></textarea>
                     <div class="flex justify-between">
                         @error('narrative') <p class="{{ $error }}">{{ $message }}</p> @else <span></span> @enderror
                         <p class="mt-1 text-[11px] text-gray-400"><span x-ref="counter">{{ mb_strlen($narrative) }}</span> / 5000</p>

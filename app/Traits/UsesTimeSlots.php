@@ -47,6 +47,22 @@ trait UsesTimeSlots
         return $this->start_time && TimeSlots::overlaps($this->start_time, $end, $this->dayBookings);
     }
 
+    /** ✅ If the picked start is booked or already past today, jump to the next open one. */
+    protected function moveStartToOpenSlot(): void
+    {
+        $date  = $this->timeSlotDate();
+        $taken = fn (string $start) => $this->facility_name && $this->startIsTaken($start);
+
+        if (! $this->start_time || (! TimeSlots::isPast($date, $this->start_time) && ! $taken($this->start_time))) {
+            return;
+        }
+
+        if ($start = TimeSlots::firstOpenStart($date, $taken)) {
+            $this->start_time = $start;
+            $this->end_time   = TimeSlots::defaultEnd($start);
+        }
+    }
+
     /** After the start changes: keep the end after it (default 1 hour later). */
     protected function keepEndAfterStart(): void
     {

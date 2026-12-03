@@ -208,6 +208,43 @@ class NarrativeReportTest extends TestCase
         $this->assertSame('IT Freshmen Orientation', $report->fresh()->title);
     }
 
+    public function test_admin_notes_after_program_head_and_name_shows_on_printout(): void
+    {
+        $request = $this->reservation(now()->subDay()->toDateString());
+        $this->submitReport($request);
+        $report = NarrativeReport::firstOrFail();
+        $admin  = User::role('admin')->first();
+
+        // Not yet: the Program Head has to note it first
+        Livewire::actingAs($admin)
+            ->test('pages::admin.narrative-reports.show', ['id' => $report->id])
+            ->assertDontSee('✓ Note report')
+            ->call('note');
+        $this->assertNull($report->fresh()->admin_noted_at);
+
+        Livewire::actingAs($this->programHead)
+            ->test('pages::coordinator.narrative-reports.show', ['id' => $report->id])
+            ->call('note');
+
+        Livewire::actingAs($admin)
+            ->test('pages::admin.narrative-reports.show', ['id' => $report->id])
+            ->assertSee('✓ Note report')
+            ->call('note')
+            ->assertSee('(Admin)');
+
+        $report->refresh();
+        $this->assertSame($admin->id, $report->admin_noted_by);
+        $this->assertNotNull($report->admin_noted_at);
+        $this->assertDatabaseHas('notifications', ['user_id' => $this->faculty->id, 'message' => "{$admin->name} (Admin) noted your narrative report \"{$report->title}\"."]);
+
+        // Printout: both names on the signature lines
+        $this->actingAs($admin)->get(route('narrative-report.print', $report->id))
+            ->assertOk()
+            ->assertSee($this->programHead->name)
+            ->assertSee($admin->name)
+            ->assertSee('Ready to print.');
+    }
+
     public function test_return_needs_a_reason_and_faculty_can_resubmit(): void
     {
         $request = $this->reservation(now()->subDay()->toDateString());

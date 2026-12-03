@@ -37,7 +37,7 @@ new #[Layout('layouts.student-faculty')] class extends Component
             'facility_name'           => 'required|string|max:255',
             'used_date'               => BookingDate::rules(),
             // ✅ 30-minute steps (see App\Support\TimeSlots)
-            'start_time'              => TimeSlots::rules()['start_time'],
+            'start_time'              => [...TimeSlots::rules()['start_time'], TimeSlots::notPast($this->used_date)],
             'end_time'                => TimeSlots::rules()['end_time'],
             'purpose'                 => 'required|string|min:10|max:500',
             'materials.*.resource_id' => 'nullable|exists:resources,id',
@@ -110,15 +110,22 @@ new #[Layout('layouts.student-faculty')] class extends Component
             $this->used_date = $date;
         }
 
-        // Start on the first free 30-minute slot of that day, if the default one is taken
-        if ($this->facility_name && $this->startIsTaken($this->start_time)) {
-            foreach (array_keys(TimeSlots::starts()) as $start) {
-                if (! $this->startIsTaken($start)) {
-                    $this->start_time = $start;
-                    $this->end_time   = TimeSlots::defaultEnd($start);
-                    break;
-                }
-            }
+        // Start on the first free 30-minute slot of that day, if the default one is taken or already past
+        $this->moveStartToOpenSlot();
+    }
+
+    /** ✅ If the picked start is booked or already past (e.g. 7:00 AM when it is 10:00 AM), jump to the next open one. */
+    protected function moveStartToOpenSlot(): void
+    {
+        $taken = fn (string $start) => $this->facility_name && $this->startIsTaken($start);
+
+        if (! TimeSlots::isPast($this->used_date, $this->start_time) && ! $taken($this->start_time)) {
+            return;
+        }
+
+        if ($start = TimeSlots::firstOpenStart($this->used_date, $taken)) {
+            $this->start_time = $start;
+            $this->end_time   = TimeSlots::defaultEnd($start);
         }
     }
 
@@ -204,6 +211,7 @@ new #[Layout('layouts.student-faculty')] class extends Component
 
     public function updatedUsedDate(): void
     {
+        $this->moveStartToOpenSlot();
         $this->validateFacilityConflictLive();
     }
 

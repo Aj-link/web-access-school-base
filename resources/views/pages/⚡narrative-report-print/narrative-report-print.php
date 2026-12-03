@@ -15,7 +15,7 @@ new class extends Component
 
     public function mount(int $id): void
     {
-        $this->report = NarrativeReport::with(['user', 'department', 'reviewer', 'request.items'])->findOrFail($id);
+        $this->report = NarrativeReport::with(['user', 'department', 'reviewer', 'adminNoter', 'request.items'])->findOrFail($id);
 
         abort_unless(NarrativeReports::canView(Auth::user(), $this->report), 403);
     }
