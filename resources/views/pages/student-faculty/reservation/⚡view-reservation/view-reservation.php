@@ -62,15 +62,25 @@ new #[Layout('layouts.student-faculty')] class extends Component
     protected function forTab($query, string $tab)
     {
         $today = today()->toDateString();
+        $now   = now()->format('H:i:s');
+
+        // ✅ Finished = an earlier day, or today with the end time already gone by
+        //    (e.g. 7:00 – 9:00 AM today when it is now 10:00 AM goes to Past).
+        $ended = fn ($i) => $i->whereNull('resource_id')
+            ->where(fn ($q) => $q->whereDate('request_date', '<', $today)
+                ->orWhere(fn ($q2) => $q2->whereDate('request_date', $today)
+                    ->whereNotNull('end_time')
+                    ->whereTime('end_time', '<=', $now)));
 
         return match ($tab) {
-            // Still to come: pending or approved, booked for today or later — soonest first
+            // Still to come (or happening now): pending or approved — soonest first
             'upcoming' => $query->whereIn('status', ['pending', 'approved'])
                 ->whereHas('items', fn ($i) => $i->whereNull('resource_id')->whereDate('request_date', '>=', $today))
+                ->whereDoesntHave('items', $ended)
                 ->orderBy($this->bookingDate()),
-            // Already happened (or the day passed while still pending) — latest first
+            // Already finished (or the time passed while still pending) — latest first
             'past'     => $query->whereIn('status', ['pending', 'approved'])
-                ->whereHas('items', fn ($i) => $i->whereNull('resource_id')->whereDate('request_date', '<', $today))
+                ->whereHas('items', $ended)
                 ->orderByDesc($this->bookingDate()),
             // Cancelled & rejected
             default    => $query->whereIn('status', ['cancelled', 'rejected'])->latest(),

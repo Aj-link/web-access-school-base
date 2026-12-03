@@ -245,6 +245,24 @@ class NarrativeReportTest extends TestCase
             ->assertSee('Ready to print.');
     }
 
+    public function test_reservation_that_ended_today_moves_to_past_tab(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow(today()->setTime(12, 0));   // the 9:00 – 11:00 booking is over
+
+        try {
+            $this->reservation(today()->toDateString());
+
+            $page = Livewire::actingAs($this->faculty)->test('pages::student-faculty.reservation.view-reservation');
+            $this->assertSame(['upcoming' => 0, 'past' => 1, 'closed' => 0], $page->instance()->counts());
+
+            \Illuminate\Support\Carbon::setTestNow(today()->setTime(10, 0));  // still happening → Upcoming
+            $page = Livewire::actingAs($this->faculty)->test('pages::student-faculty.reservation.view-reservation');
+            $this->assertSame(['upcoming' => 1, 'past' => 0, 'closed' => 0], $page->instance()->counts());
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+        }
+    }
+
     public function test_return_needs_a_reason_and_faculty_can_resubmit(): void
     {
         $request = $this->reservation(now()->subDay()->toDateString());
